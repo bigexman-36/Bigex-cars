@@ -123,7 +123,7 @@ function doSearch(value){query=value.trim().toLowerCase();render();document.getE
 
 async function loadCloudListings(){
   showSkeletons();
-  const {data,error}=await supabase.from('listings').select('*').eq('status','approved').order('created_at',{ascending:false});
+  const {data,error}=await supabase.from('approved_listings_public').select('*').order('created_at',{ascending:false});
   if(error){console.warn('Supabase listings unavailable:',error.message);grid.innerHTML='<div class="empty-state"><h3>Marketplace unavailable</h3><p>We could not load the cars right now. Please try again.</p><button id="retryListings" type="button">Retry</button></div>';document.getElementById('retryListings').onclick=loadCloudListings;resultsMeta.textContent='Unable to load listings';return;}
   cloudCars=(data||[]).map(normalizeCloud);
   render();
