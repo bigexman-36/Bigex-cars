@@ -80,7 +80,7 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claims','{"role":"authenticated"}',true);
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
-do $
+do $$
 begin
  if exists(select 1 from public.get_listing_contact('20000000-0000-0000-0000-000000000001')) then
   raise exception 'pending listing contact was exposed';
@@ -88,7 +88,7 @@ begin
  if exists(select 1 from public.listings where id='20000000-0000-0000-0000-000000000001') then
   raise exception 'buyer could directly read another seller pending listing';
  end if;
-end $;
+end $$;
 
 -- Public catalogue contains no private contacts and no pending inventory.
 reset role;
