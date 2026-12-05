@@ -59,12 +59,18 @@ as $$
   );
 $$;
 
-revoke all on function public.is_admin() from public;
+revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
 
 create policy "public can view approved listings"
 on public.listings for select
-using (status = 'approved' or seller_id = auth.uid() or public.is_admin());
+to anon, authenticated
+using (status = 'approved' or seller_id = auth.uid());
+
+create policy "admins can read listings"
+on public.listings for select
+to authenticated
+using (public.is_admin());
 
 create policy "signed in sellers can create listings"
 on public.listings for insert
@@ -123,7 +129,12 @@ update public.profiles
 set role = 'admin'
 where lower(email) = lower('igetobiloluwa36@gmail.com');
 
-revoke select (phone, email) on public.listings from anon, authenticated;
+revoke all on table public.listings from anon;
+revoke select on table public.listings from authenticated;
+revoke select (phone, email) on table public.listings from anon, authenticated;
+grant select (id, seller_id, name, year, type, fuel, price, mileage, location, description, image_url, transmission, seller_name, status, created_at)
+on table public.listings to anon, authenticated;
+grant insert, update, delete on table public.listings to authenticated;
 
 drop view if exists public.approved_listings_public;
 create view public.approved_listings_public
@@ -227,7 +238,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if coalesce(auth.role(), '') = 'service_role' then return new; end if;
+  if coalesce(auth.jwt() ->> 'role', '') = 'service_role' then return new; end if;
   if tg_op = 'INSERT' then
     if not public.is_admin() then new.role := 'buyer'; end if;
     return new;
@@ -250,7 +261,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if coalesce(auth.role(), '') = 'service_role' or public.is_admin() then return new; end if;
+  if coalesce(auth.jwt() ->> 'role', '') = 'service_role' or public.is_admin() then return new; end if;
   if tg_op = 'INSERT' then
     if auth.uid() is null then raise exception 'Authentication required to create a listing'; end if;
     new.seller_id := auth.uid();
