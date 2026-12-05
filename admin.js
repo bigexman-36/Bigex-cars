@@ -66,11 +66,7 @@ async function loadListings() {
   pending.innerHTML = '<div class="admin-loading">Refreshing moderation queue…</div>';
   approved.innerHTML = '<div class="admin-loading">Loading marketplace…</div>';
 
-  const { data, error } = await supabase
-    .from('listings')
-    .select('*')
-    .in('status', ['pending', 'approved'])
-    .order('created_at', { ascending: false });
+  const { data, error } = await supabase.rpc('admin_list_listings');
 
   if (error) throw error;
   render(data || []);
@@ -85,8 +81,10 @@ async function moderate(id, action) {
   if (!confirm(messages[action])) return;
 
   try {
-    const next = action === 'approve' ? 'approved' : 'rejected';
-    const { error } = await supabase.from('listings').update({ status: next }).eq('id', id);
+    const { error } = await supabase.rpc('moderate_listing', {
+      p_listing_id: id,
+      p_action: action
+    });
     if (error) throw error;
     await loadListings();
   } catch (error) {

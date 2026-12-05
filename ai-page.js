@@ -29,7 +29,7 @@ function appendTurn(message,recommendations=[]){
   reply.appendChild(turn);reply.scrollTop=reply.scrollHeight;
 }
 async function loadCars(){
-  const {data,error}=await supabase.from('listings').select('*').eq('status','approved').order('created_at',{ascending:false});
+  const {data,error}=await supabase.from('approved_listings_public').select('*').order('created_at',{ascending:false});
   if(error){appendTurn('I could not load the marketplace right now. Please try again in a moment.');return false;}
   cars=(data||[]).map(normalize);return true;
 }

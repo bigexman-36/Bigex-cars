@@ -15,15 +15,17 @@ function renderError(title,copy){
 }
 async function load(){
   if(!id){renderError('Missing car ID.','The listing link is incomplete.');return}
-  const {data:c,error}=await supabase.from('listings').select('*').eq('id',id).eq('status','approved').maybeSingle();
+  const {data:c,error}=await supabase.from('approved_listings_public').select('*').eq('id',id).maybeSingle();
   if(error||!c){renderError('This car is no longer available.','It may have been removed or is still waiting for approval.');return}
   document.title=c.name+' — Bigex Cars';
   const fallback=fallbackFor(c.name);
   const imageUrl=c.image_url||fallback;
   const image=imageUrl?'<img src="'+esc(imageUrl)+'" alt="'+esc(c.name)+'" referrerpolicy="no-referrer" data-fallback="'+esc(fallback)+'">':'<div class="detail-image-fallback" aria-hidden="true">◇</div>';
-  const phone=(c.phone||'').replace(/[^0-9+]/g,'');
+  const { data: contactRows } = await supabase.rpc('get_listing_contact', { p_listing_id: id });
+  const contact=Array.isArray(contactRows)?contactRows[0]:null;
+  const phone=String(contact?.phone||'').replace(/[^0-9+]/g,'');
   const whatsapp=phone?'<a class="primary-btn" href="https://wa.me/'+phone.replace(/^\+/,'')+'?text='+encodeURIComponent('Hi, I am interested in your '+c.name+' listing on Bigex Cars.')+'" target="_blank" rel="noopener noreferrer">WhatsApp seller ↗</a>':'';
-  const email=c.email?'<a class="ghost-btn" href="mailto:'+encodeURIComponent(c.email)+'">Email seller</a>':'';
+  const email=contact?.email?'<a class="ghost-btn" href="mailto:'+encodeURIComponent(contact.email)+'">Email seller</a>':'';
   root.innerHTML='<div class="detail-layout">'+
     '<div class="detail-main">'+
       '<div class="detail-image">'+image+'<span class="listing-badge">APPROVED LISTING</span></div>'+ 
