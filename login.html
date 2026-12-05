@@ -3,31 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Sign in securely to Bigex Cars.">
-<title>Sign in — Bigex Cars</title>
+<meta name="description" content="Sign in or create your BIGEX Cars account.">
+<title>Account access — BIGEX Cars</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bigex-design-system.css">
 <style>
-.auth-page{min-height:calc(100vh - 82px);display:grid;place-items:center;padding:55px 0}
-.auth-card{width:min(100%,470px);border:1px solid var(--line);border-radius:25px;background:linear-gradient(145deg,rgba(20,27,37,.96),rgba(8,11,16,.98));padding:38px;box-shadow:0 30px 90px rgba(0,0,0,.45)}
-.auth-mark{width:52px;height:52px;display:grid;place-items:center;border:1px solid rgba(184,255,53,.35);border-radius:15px;color:var(--accent);font:700 20px 'Space Grotesk';margin-bottom:25px}
-.auth-card h1{font:700 42px/1 'Space Grotesk';letter-spacing:-2px;margin:0 0 12px}
-.auth-card>p{color:var(--muted);line-height:1.6;font-size:14px;margin:0 0 28px}
-.auth-label{display:block;color:#b8c1cd;font-size:12px;margin-bottom:8px}
-.auth-input{width:100%;box-sizing:border-box;background:#080c12;border:1px solid var(--line);border-radius:12px;padding:15px;color:white;outline:0;font:inherit}
+.auth-page{min-height:calc(100vh - 82px);display:grid;place-items:center;padding:48px 18px}
+.auth-card{width:min(100%,480px);border:1px solid var(--line);border-radius:25px;background:linear-gradient(145deg,rgba(20,27,37,.97),rgba(8,11,16,.99));padding:36px;box-shadow:0 30px 90px rgba(0,0,0,.45)}
+.auth-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(184,255,53,.35);border-radius:14px;color:var(--accent);font:700 20px 'Space Grotesk';margin-bottom:22px}
+.auth-card h1{font:700 38px/1.08 'Space Grotesk';letter-spacing:-1.7px;margin:0 0 10px}
+.auth-intro{color:var(--muted);line-height:1.6;font-size:14px;margin:0 0 24px}
+.auth-google{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#f7f8fa;color:#17191d;border:0;border-radius:11px;padding:14px;font:700 14px Inter, sans-serif;cursor:pointer}
+.auth-google:disabled,.auth-submit:disabled{opacity:.6;cursor:wait}
+.auth-google svg{width:18px;height:18px}
+.auth-divider{display:flex;align-items:center;gap:12px;color:#778292;font-size:11px;letter-spacing:1px;margin:22px 0}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;background:var(--line);flex:1}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#080c12;border:1px solid var(--line);padding:4px;border-radius:12px;margin-bottom:22px}
+.auth-tab{border:0;border-radius:9px;padding:10px;background:transparent;color:#8e99a8;font:600 13px Inter;cursor:pointer}
+.auth-tab.active{background:#1c2632;color:#fff}
+.auth-field{display:block;margin:0 0 15px}
+.auth-label{display:block;color:#b8c1cd;font-size:11px;font-weight:700;letter-spacing:.7px;margin-bottom:8px}
+.auth-input{width:100%;box-sizing:border-box;background:#080c12;border:1px solid var(--line);border-radius:11px;padding:14px;color:white;outline:0;font:inherit}
 .auth-input:focus{border-color:rgba(184,255,53,.6)}
-.auth-submit{width:100%;margin-top:14px;border:0;background:var(--accent);color:#07090d;font-weight:800;padding:15px;border-radius:11px;cursor:pointer}
-.auth-submit:disabled{opacity:.55;cursor:wait}
-.auth-status{min-height:22px;margin:16px 0 0;font-size:13px;line-height:1.5}
+.auth-submit{width:100%;margin-top:5px;border:0;background:var(--accent);color:#07090d;font-weight:800;padding:15px;border-radius:11px;cursor:pointer}
+.auth-links{display:flex;justify-content:flex-end;margin:0 0 14px}
+.auth-link{border:0;background:none;color:var(--accent);font:600 12px Inter;text-decoration:none;cursor:pointer;padding:0}
+.auth-status{min-height:22px;margin:15px 0 0;font-size:13px;line-height:1.5;color:#9ba6b4}
 .auth-status.ok{color:var(--accent)}.auth-status.error{color:#ff9a9a}
 .auth-back{display:block;text-align:center;margin-top:22px;color:#8d98a8;text-decoration:none;font-size:12px}
 .auth-back:hover{color:white}
-.auth-note{border-top:1px solid var(--line);margin-top:24px;padding-top:20px;color:#687484;font-size:11px;line-height:1.6}
-@media(max-width:520px){.auth-card{padding:28px 22px}.auth-card h1{font-size:36px}}
+.auth-note{border-top:1px solid var(--line);margin-top:22px;padding-top:18px;color:#687484;font-size:11px;line-height:1.6}
+[hidden]{display:none!important}
+@media(max-width:520px){.auth-card{padding:27px 21px}.auth-card h1{font-size:33px}}
 </style>
-<link rel="stylesheet" href="bigex-design-system.css">
 </head>
 <body>
 <div class="noise"></div>
@@ -36,19 +47,39 @@
 <a class="ghost-btn" href="index.html">Back</a>
 </header>
 <main class="container auth-page">
-<section class="auth-card">
+<section class="auth-card" aria-labelledby="authTitle">
 <div class="auth-mark">B</div>
-<p class="eyebrow">BIGEX CARS / SECURE ACCESS</p>
-<h1>Welcome back.</h1>
-<p>Sign in with your email. We'll send a secure one-time link — no password to remember.</p>
-<form id="loginForm">
-<label class="auth-label" for="email">EMAIL ADDRESS</label>
+<p class="eyebrow">BIGEX CARS / YOUR GARAGE</p>
+<h1 id="authTitle">Welcome back.</h1>
+<p class="auth-intro" id="authIntro">Sign in to manage your shortlist, enquiries and vehicle listings.</p>
+<button class="auth-google" id="googleBtn" type="button">
+<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.62 5.91c4.45-4.1 7.15-10.15 7.15-17.56z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.79l-7.62-5.91c-2.12 1.42-4.84 2.26-8.28 2.26-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+Continue with Google
+</button>
+<div class="auth-divider">OR USE EMAIL</div>
+<div class="auth-tabs" role="tablist" aria-label="Account access">
+<button class="auth-tab active" id="signinTab" type="button" role="tab" aria-selected="true">Sign in</button>
+<button class="auth-tab" id="signupTab" type="button" role="tab" aria-selected="false">Create account</button>
+</div>
+<form id="authForm" novalidate>
+<label class="auth-field" id="nameField" hidden>
+<span class="auth-label">FULL NAME</span>
+<input class="auth-input" id="fullName" type="text" autocomplete="name" placeholder="Your name">
+</label>
+<label class="auth-field">
+<span class="auth-label">EMAIL ADDRESS</span>
 <input class="auth-input" id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-<button class="auth-submit" id="submitBtn" type="submit">Send secure sign-in link ↗</button>
+</label>
+<label class="auth-field">
+<span class="auth-label">PASSWORD</span>
+<input class="auth-input" id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required>
+</label>
+<div class="auth-links" id="forgotWrap"><button class="auth-link" id="forgotBtn" type="button">Forgot password?</button></div>
+<button class="auth-submit" id="submitBtn" type="submit">Sign in ↗</button>
 </form>
 <p id="status" class="auth-status" aria-live="polite"></p>
 <a class="auth-back" href="index.html">← Return to marketplace</a>
-<div class="auth-note">Your sign-in is handled by Supabase authentication. Bigex Cars never needs to store your password.</div>
+<div class="auth-note">Your account is secured by Supabase. BIGEX Cars never sees or stores your password in plain text.</div>
 </section>
 </main>
 <script type="module" src="login.js"></script>
