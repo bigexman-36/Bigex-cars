@@ -38,7 +38,7 @@ async function ask(){
   input.value='';button.disabled=true;input.disabled=true;
   const user=document.createElement('div');user.className='ai-turn ai-turn-user';user.innerHTML='<div class="ai-bubble ai-bubble-user">'+esc(message)+'</div>';reply.appendChild(user);reply.scrollTop=reply.scrollHeight;
   try{
-    const {data,error}=await supabase.functions.invoke('bigex-ai',{body:{message,history:history.slice(-10),cars:cars.map(c=>({id:c.id,name:c.name,price:c.price,year:c.year,type:c.type,fuel:c.fuel,mileage:c.mileage,location:c.location,transmission:c.transmission,seller_name:c.seller_name||''}))}});
+    const {data,error}=await supabase.functions.invoke('bigex-ai',{body:{message,history:history.slice(-8)}});
     if(error)throw error;
     if(data?.error)throw new Error(String(data.error));
     history.push({role:'user',content:message},{role:'assistant',content:data?.message||''});
