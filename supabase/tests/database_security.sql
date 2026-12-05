@@ -130,7 +130,7 @@ end $$;
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
 do $$
 begin
- if not public.is_admin() then raise exception 'existing admin role was not retained'; end if;
+ if not private.is_admin() then raise exception 'existing admin role was not retained'; end if;
  perform public.moderate_listing('20000000-0000-0000-0000-000000000001','approve');
  if not exists(select 1 from public.listings where id='20000000-0000-0000-0000-000000000001' and status='approved') then
   raise exception 'admin could not approve listing';
