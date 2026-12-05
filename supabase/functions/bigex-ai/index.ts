@@ -90,7 +90,7 @@ async function loadApprovedInventory(req: Request): Promise<InventoryCar[]> {
 
   const { data, error } = await client
     .from("approved_listings_public")
-    .select("id,name,price,year,type,fuel,mileage,location,transmission,seller_name")
+    .select("id,name,price,year,type,fuel,mileage,location,transmission,seller_name,created_at")
     .order("created_at", { ascending: false })
     .limit(100);
 
