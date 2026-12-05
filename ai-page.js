@@ -29,7 +29,7 @@ function appendTurn(message,recommendations=[]){
   reply.appendChild(turn);reply.scrollTop=reply.scrollHeight;
 }
 async function loadCars(){
-  const {data,error}=await supabase.from('listings').select('*').eq('status','approved').order('created_at',{ascending:false});
+  const {data,error}=await supabase.from('approved_listings_public').select('*').order('created_at',{ascending:false});
   if(error){appendTurn('I could not load the marketplace right now. Please try again in a moment.');return false;}
   cars=(data||[]).map(normalize);return true;
 }
@@ -38,7 +38,7 @@ async function ask(){
   input.value='';button.disabled=true;input.disabled=true;
   const user=document.createElement('div');user.className='ai-turn ai-turn-user';user.innerHTML='<div class="ai-bubble ai-bubble-user">'+esc(message)+'</div>';reply.appendChild(user);reply.scrollTop=reply.scrollHeight;
   try{
-    const {data,error}=await supabase.functions.invoke('bigex-ai',{body:{message,history:history.slice(-10),cars:cars.map(c=>({id:c.id,name:c.name,price:c.price,year:c.year,type:c.type,fuel:c.fuel,mileage:c.mileage,location:c.location,transmission:c.transmission,seller_name:c.seller_name||''}))}});
+    const {data,error}=await supabase.functions.invoke('bigex-ai',{body:{message,history:history.slice(-8)}});
     if(error)throw error;
     if(data?.error)throw new Error(String(data.error));
     history.push({role:'user',content:message},{role:'assistant',content:data?.message||''});
