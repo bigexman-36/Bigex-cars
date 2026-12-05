@@ -3,7 +3,7 @@
 
 begin;
 set local row_security = on;
-select set_config('request.jwt.claim.role', 'service_role', true);
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data)
@@ -29,7 +29,7 @@ on conflict (id) do update set status=excluded.status,seller_id=excluded.seller_
 
 -- A new authenticated user cannot insert a privileged profile.
 set local role authenticated;
-select set_config('request.jwt.claim.role','authenticated',true);
+select set_config('request.jwt.claims','{"role":"authenticated"}',true);
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000004',true);
 insert into public.profiles(id,email,role)
 values ('10000000-0000-0000-0000-000000000004','newuser.test@bigex.local','admin')
@@ -78,21 +78,24 @@ end $$;
 -- Authenticated customers cannot retrieve contact details while a listing is pending.
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claim.role','authenticated',true);
+select set_config('request.jwt.claims','{"role":"authenticated"}',true);
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
-do $
+do $$
 begin
  if exists(select 1 from public.get_listing_contact('20000000-0000-0000-0000-000000000001')) then
   raise exception 'pending listing contact was exposed';
  end if;
-end $;
+ if exists(select 1 from public.listings where id='20000000-0000-0000-0000-000000000001') then
+  raise exception 'buyer could directly read another seller pending listing';
+ end if;
+end $$;
 
 -- Public catalogue contains no private contacts and no pending inventory.
 reset role;
-select set_config('request.jwt.claim.role','anon',true);
+select set_config('request.jwt.claims','{"role":"anon"}',true);
 select set_config('request.jwt.claim.sub','',true);
 set local role anon;
-do $
+do $$
 begin
  begin
   perform phone from public.listings where id='20000000-0000-0000-0000-000000000001';
@@ -100,8 +103,8 @@ begin
  exception when others then
   if sqlerrm='TEST_ASSERTION: anon read private phone column' then raise; end if;
  end;
-end $;
-do $
+end $$;
+do $$
 begin
  if exists(select 1 from public.approved_listings_public where id='20000000-0000-0000-0000-000000000001') then
   raise exception 'pending listing exposed in public catalogue';
@@ -114,7 +117,7 @@ end $$;
 -- Non-admin cannot moderate; assert the call did not succeed.
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claim.role','authenticated',true);
+select set_config('request.jwt.claims','{"role":"authenticated"}',true);
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
 do $$
 begin
@@ -130,7 +133,7 @@ end $$;
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
 do $$
 begin
- if not public.is_admin() then raise exception 'existing admin role was not retained'; end if;
+ if not private.is_admin() then raise exception 'existing admin role was not retained'; end if;
  perform public.moderate_listing('20000000-0000-0000-0000-000000000001','approve');
  if not exists(select 1 from public.listings where id='20000000-0000-0000-0000-000000000001' and status='approved') then
   raise exception 'admin could not approve listing';

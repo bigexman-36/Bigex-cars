@@ -1,3 +1,5 @@
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS transmission text NOT NULL DEFAULT 'Automatic';
+
 -- BIGEX Cars database security hardening
 -- Apply only in a non-production Supabase project for validation.
 
@@ -16,8 +18,21 @@ as $$
   );
 $$;
 
-revoke all on function public.is_admin() from public;
+revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
+
+-- Keep the anonymous policy independent of the admin-only helper.
+drop policy if exists "public can view approved listings" on public.listings;
+create policy "public can view approved listings"
+on public.listings for select
+to anon, authenticated
+using (status = 'approved' or seller_id = auth.uid());
+
+drop policy if exists "admins can read listings" on public.listings;
+create policy "admins can read listings"
+on public.listings for select
+to authenticated
+using (public.is_admin());
 
 -- A public, field-safe approved-listings catalogue.
 drop view if exists public.approved_listings_public;
@@ -104,7 +119,18 @@ to authenticated
 using (public.is_admin());
 
 -- Hide private contacts from direct public API column access.
-revoke select (phone, email) on public.listings from anon, authenticated;
+-- Remove table-level SELECT first: column-level REVOKE alone cannot override it.
+revoke all on table public.listings from anon;
+revoke select on table public.listings from authenticated;
+revoke select (phone, email) on table public.listings from anon, authenticated;
+grant select (id, seller_id, name, year, type, fuel, price, mileage, location, description, image_url, transmission, seller_name, status, created_at)
+on table public.listings to anon, authenticated;
+grant insert, update, delete on table public.listings to authenticated;
+
+-- Preserve the configured owner/admin bootstrap before server-side role triggers are installed.
+update public.profiles
+set role = 'admin'
+where lower(email) = lower('igetobiloluwa36@gmail.com');
 
 -- Authenticated approved-listing contact RPC.
 create or replace function public.get_listing_contact(p_listing_id uuid)
