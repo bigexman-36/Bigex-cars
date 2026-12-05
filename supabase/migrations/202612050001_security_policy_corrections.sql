@@ -9,7 +9,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if coalesce(auth.role(), '') = 'service_role' then
+  if coalesce(auth.jwt() ->> 'role', '') = 'service_role' then
     return new;
   end if;
 
@@ -43,7 +43,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if coalesce(auth.role(), '') = 'service_role' or public.is_admin() then
+  if coalesce(auth.jwt() ->> 'role', '') = 'service_role' or public.is_admin() then
     return new;
   end if;
 
