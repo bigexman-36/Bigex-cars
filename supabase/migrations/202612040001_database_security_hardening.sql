@@ -132,11 +132,6 @@ update public.profiles
 set role = 'admin'
 where lower(email) = lower('igetobiloluwa36@gmail.com');
 
--- Preserve the configured owner/admin bootstrap before server-side role triggers are installed.
-update public.profiles
-set role = 'admin'
-where lower(email) = lower('igetobiloluwa36@gmail.com');
-
 -- Authenticated approved-listing contact RPC.
 create or replace function public.get_listing_contact(p_listing_id uuid)
 returns table (seller_name text, phone text, email text)
