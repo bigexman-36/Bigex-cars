@@ -129,8 +129,8 @@ form.addEventListener('submit', async event => {
       if (data.session && data.user) {
         await finishSession(data.user);
       } else {
-        show('Account created. Check your email to confirm your address, then sign in.', 'ok');
         setMode('signin');
+        show('Account created. Check your email to confirm your address, then sign in.', 'ok');
       }
     } else {
       const data = await signInWithPassword(email, password);
@@ -149,6 +149,10 @@ supabase.auth.onAuthStateChange((event, session) => {
     Promise.resolve().then(() => finishSession(session.user));
   }
 });
+
+if (new URLSearchParams(window.location.search).get('password') === 'updated') {
+  show('Your password has been updated. Sign in with your new password.', 'ok');
+}
 
 checkExistingSession().catch(error => {
   console.error('Could not check existing session:', error);
