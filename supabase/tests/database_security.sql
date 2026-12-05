@@ -3,7 +3,7 @@
 
 begin;
 set local row_security = on;
-select set_config('request.jwt.claim.role', 'service_role', true);
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data)
@@ -29,7 +29,7 @@ on conflict (id) do update set status=excluded.status,seller_id=excluded.seller_
 
 -- A new authenticated user cannot insert a privileged profile.
 set local role authenticated;
-select set_config('request.jwt.claim.role','authenticated',true);
+select set_config('request.jwt.claims','{"role":"authenticated"}',true);
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000004',true);
 insert into public.profiles(id,email,role)
 values ('10000000-0000-0000-0000-000000000004','newuser.test@bigex.local','admin')
@@ -78,7 +78,7 @@ end $$;
 -- Authenticated customers cannot retrieve contact details while a listing is pending.
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claim.role','authenticated',true);
+select set_config('request.jwt.claims','{"role":"authenticated"}',true);
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
 do $$
 begin
@@ -89,7 +89,7 @@ end $$;
 
 -- Public catalogue contains no private contacts and no pending inventory.
 reset role;
-select set_config('request.jwt.claim.role','anon',true);
+select set_config('request.jwt.claims','{"role":"anon"}',true);
 select set_config('request.jwt.claim.sub','',true);
 set local role anon;
 do $$
@@ -114,7 +114,7 @@ end $$;
 -- Non-admin cannot moderate; assert the call did not succeed.
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claim.role','authenticated',true);
+select set_config('request.jwt.claims','{"role":"authenticated"}',true);
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
 do $$
 begin
