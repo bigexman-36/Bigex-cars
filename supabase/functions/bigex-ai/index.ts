@@ -121,6 +121,14 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Method not allowed" }, 405);
   }
 
+  // New sb_publishable keys are not JWTs. The gateway JWT check is disabled
+  // for this function, so validate the public application key explicitly.
+  const expectedApiKey = getPublishableKey();
+  const suppliedApiKey = req.headers.get("apikey");
+  if (!expectedApiKey || suppliedApiKey !== expectedApiKey) {
+    return json({ error: "Unauthorized" }, 401);
+  }
+
   try {
     const rawBody = await req.text();
     if (rawBody.length > 20_000) {
